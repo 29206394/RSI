@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSI · 回放旧经验的代价</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f1;color:#183936;font:16px/1.72 -apple-system,"PingFang SC",sans-serif}
+main{margin:auto;width:min(1080px,93%);padding:30px 0 44px}small{font:600 12px Menlo,monospace;letter-spacing:.13em;color:#627571}
+h1{font:700 clamp(28px,4.2vw,44px)/1.3 "Songti SC",serif;margin:12px 0}
+p{margin:.5rem 0 1.2rem}header{border-bottom:1px solid #a9bbb1;margin-bottom:18px}
+.controls,.pair{display:grid;gap:18px;grid-template-columns:1fr 1fr}.controls{grid-template-columns:1fr 1fr auto;align-items:center;margin:15px 0 24px}
+label{font-size:14px;display:block}b{font-variant-numeric:tabular-nums}input{display:block;width:100%;accent-color:#137669;margin:10px 0}
+button{padding:9px 14px;border-radius:5px;font:inherit;font-size:14px;color:#11574f;background:transparent;border:1px solid #87ada4;cursor:pointer}
+button:hover{background:#e0ebe4}section{border:1px solid #dbe1db;border-radius:9px;background:#fff;padding:17px 20px 21px;--ink:#127568;--pale:#d6ede4}section+section{--ink:#a55122;--pale:#f6e3d6}
+h2{font-size:20px;line-height:1.5;margin:0 0 9px;color:var(--ink)}.outcome{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:10px}.step{font-size:13px;margin:11px 0 4px;min-height:22px} .dots{display:grid;grid-template-columns:repeat(16,1fr);gap:3px}.dots span{display:block;text-align:center;font:12px/26px Menlo,monospace;border-radius:3px;background:#f4f4f1;color:#98a3a0}.dots .on{background:var(--pale);color:var(--ink)}.dots .truth{background:var(--ink);color:white}.faint{color:#60746e;font-size:14px}#finding{margin:20px 0;padding:13px 18px;border-left:3px solid #ae622c;background:#f2ede1}
+@media(max-width:740px){.pair{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr;gap:9px}.controls button{grid-column:1/-1}.dots{gap:2px}.dots span{font-size:10px}section{padding:14px}body{font-size:15px}}
+</style></head><body><main>
+<header><small>RSI　/　X01　　 01 · 旧经验的迁移</small>
+<h1>测试换了编号，旧经验还管用吗？</h1>
+<p>从 0 到 15 中确定一个隐藏数，最多提 5 个是非问题。左右两种策略都知道当前编号的含义。右侧前两步必须照用旧编号，此后也改用平分法。</p></header>
+<div class="controls"><label>测试编号移位　<b id="shift"></b><input type="range" min="0" max="14" value="5" id="k"></label>
+<label>隐藏数　<b id="truth"></b><input type="range" min="0" max="15" value="7" id="t"></label><button id="reset">恢复失败案例</button></div>
+<p class="faint" id="guide"></p>
+<div class="pair"><section id="a"></section><section id="b"></section></div>
+<div id="finding" aria-live="polite"></div>
+<p class="faint">深色为真实值，仅对读者标出。浅色为其他候选，灰色已排除。拖动移位至 0 可检查旧顺序完全适用的情景。</p>
+<p><b>看全部 14 种非零移位</b>　每种移位遍历 16 个隐藏数。直接平分在 224 种组合中全部达标，回放旧编号达标 200 种。这是有限合成规则下的结果。固定平分与搜索选出的策略相同，无法由此推断智能体具备递归学习能力。</p>
+<small>2026-12-29　 /　 本地离线回放 · X01</small>
+</main>
+<script>
+const cases=/*DATA*/;
+const $=id=>document.getElementById(id);
+function update(){
+ const k=+$('k').value,t=+$('t').value; $('shift').innerText=k;$('truth').innerText=t;
+ $('guide').textContent='旧 7 号问「是否 ≤ 7」。当前 7 号问「是否 ≤ '+((7+k)%15)+'」。';
+ const pair=cases[k][t];
+ pair.forEach((seq,index)=>{
+  const remaining=seq.at(-1)[2],title=index?'D+　先回放旧编号':'D　每次重新平分';
+  let out='<h2>'+title+'</h2><div class="outcome">'+(remaining===1?seq.length+' 次确定答案':'5 次用尽，仍剩 '+remaining+' 个候选')+'</div>';
+  let nums=Array.from({length:16},(_,i)=>i);
+  for(let j=0;j<5;j++){
+    if(!seq[j])break;
+    const [id,r,count]=seq[j],lim=(id+k)%15;
+    nums=nums.filter(x=>(x<=lim)===Boolean(r));
+    if(nums.length!==count) throw Error('mismatch');
+    out+='<div class="step">'+(j+1)+'.　'+id+' 号问 ≤ '+lim+'？ '+(r?'是':'否')+'　·　剩 '+count+' 个</div><div class="dots">';
+    for(let i=0;i<16;i++)out+='<span class="'+(i===t?'truth':nums.includes(i)?'on':'')+'">'+i+'</span>';
+    out+='</div>';
+  }
+  $(index?'b':'a').innerHTML=out;
+ });
+ const n=pair[1][1]?.[2] ?? 1;
+ const misses=cases[k].filter(x=>x[1].at(-1)[2]>1).length;
+ $('finding').textContent=(pair[1].length<2?'旧编号恰好在第一步就唯一确定了当前隐藏数。':'回放两步后还有 '+n+' 个候选。剩余三次提问最多区分 8 种回答序列。'+(n>8?'无法保证每个隐藏数都能被确定。':'是否成功还取决于后续如何提问。'))+'当前移位下，回放法在 16 个隐藏数中漏掉 '+misses+' 个。';
+}
+$('reset').onclick=()=>{$('k').value=5;$('t').value=7;update()};
+$('t').oninput=$('k').oninput=update;update();
+</script></body></html>

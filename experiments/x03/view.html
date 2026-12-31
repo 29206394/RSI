@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>X03 · 没有通知的变化</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f7f1;color:#173936;font:15px/1.65 -apple-system,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}main{width:min(1080px,94%);margin:26px auto 60px}h1{font:700 clamp(27px,4vw,40px)/1.3 "Songti SC",serif;margin:8px 0}h2{font-size:20px;margin:22px 0 9px}p{margin:8px 0 14px}small,.small{font-size:13px;color:#55726e}header{padding-bottom:5px;border-bottom:1px solid #ccd7cf}header small{font:600 12px Menlo,monospace;letter-spacing:2px}.controls{display:flex;gap:16px;align-items:end;flex-wrap:wrap;margin:17px 0}select,button{color:#15504b;background:white;border:1px solid #b0c8bb;border-radius:6px;padding:7px 10px;font:inherit;cursor:pointer}label{display:grid;gap:4px;font-size:13px;color:#56716b}button{margin-left:auto;font-size:13px}#verdict{background:#f0ebdb;padding:12px 15px;border-left:3px solid #bb6739}
+.panel{background:white;border:1px solid #dae1d9;border-radius:8px;padding:14px 18px}.lane,.tick{display:grid;grid-template-columns:117px 1fr;gap:10px;align-items:center;font-size:13px}.track{display:grid;grid-template-columns:repeat(240,1fr);height:20px;background:#f1f0ea;position:relative}.tick div{display:flex;justify-content:space-between;font:11px Menlo,monospace;color:#64716c}.lane{margin:11px 0}.unit{position:relative;min-width:0}.active{background:#1b756a}.hidden{background:#bf653c}.check:before,.fail:after{content:"";position:absolute;left:0;z-index:1;width:3px;height:6px;top:-3px;background:#1b2931}.fail:after{width:3px;background:#bc3554;top:15px;height:8px}.cursor{position:absolute;top:-4px;bottom:-4px;width:1px;background:#111827;z-index:2;pointer-events:none}.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:#56716b}.legend b{display:inline-block;width:10px;height:10px;margin-right:5px}.probe input{width:100%;accent-color:#23695e}.probe{border-top:1px solid #e6ebe5;padding-top:9px;margin-top:10px}.probe b{color:#174e44}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}td,th{text-align:right;padding:7px;border-bottom:1px solid #e0e7e0}td:first-child,th:first-child{text-align:left}th{color:#4d6862;font-size:13px}tr.best{background:#d8eee5;color:#155447}td.bar{background-image:linear-gradient(to right,#d4e7e0 var(--width),transparent var(--width));background-size:100% 3px;background-position:bottom;background-repeat:no-repeat}#focus{font-size:13px;margin:2px 0;line-height:1.9}
+@media(max-width:680px){.panel{padding:10px}.lane,.tick{grid-template-columns:79px 1fr;gap:4px;font-size:11px}.lane{margin:9px 0}.controls{gap:8px}select{padding:6px}button{margin:0}h2{font-size:17px}.tick div{font-size:10px}td,th{padding:6px;font-size:13px}.check:before,.fail:after{width:2px}}
+</style></head><body><main>
+<header><small>RSI　 /　 X03　·　合成实验</small><h1>没收到通知，怎么知道旧经验失效了？</h1>
+<p>旧方法便宜，失效后容易出错。备用方法较贵，表现始终稳定。暂停旧方法后，只看备用方法的成败，很难知道旧方法何时恢复。</p></header>
+<div class="controls">
+<label>隐藏情景<select id="family"><option value="long">一次长期变化</option><option value="repeat" selected>反复变化</option><option value="short">短暂变化</option><option value="stable">始终稳定</option></select></label>
+<label>反馈在几题后到达<select id="lag"><option>1</option><option>4</option><option>9</option></select></label>
+<label>复核单价<select id="fee"><option>1</option><option selected>3</option><option>9</option></select></label>
+<label>失败追加损失<select id="loss"><option>5</option><option selected>20</option><option>80</option></select></label><button id="reset">恢复初始条件</button></div>
+<div id="verdict" aria-live="polite"></div>
+<h2>沿时间线看三个策略</h2><div class="panel">
+<div class="legend"><span><b style="background:#bf653c"></b>真实失效期，执行者不可见</span><span><b style="background:#1b756a"></b>用备用方法</span><span><b style="background:#f1f0ea"></b>用旧方法</span><span><b style="background:#1b2931"></b>付费复核</span><span><b style="background:#bc3554"></b>业务失败</span></div>
+<div id="tracks"></div><div class="tick"><span>题号</span><div><span>1</span><span>60</span><span>120</span><span>180</span><span>240</span></div></div>
+<div class="probe"><label>逐题回放<input id="time" type="range" min="1" max="240" value="65"></label><div id="focus"></div></div>
+</div>
+<p class="small">上图固定展示该情景第 1 条序列。黑点位于复核题，红点位于失败发生题。结果按所选延迟送达，失败与复核可以发生在同一题。</p>
+<h2>全部 256 条配对序列 · 每种策略 61,440 题</h2><div class="panel"><div class="tablewrap"><table><thead><tr><th>策略</th><th>每百题成本</th><th>失败率</th><th>百题复核</th><th>误停次数</th><th>漏检段数</th><th>恢复等待 / 题</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<p class="small">按平均总成本排序。改价格只对原有动作重新计价。误停指正常期复核却错误停用旧方法。漏检指失效段内没有复核报告失效，不一定意味着执行错误。恢复等待包括零等待，未恢复时按剩余正常期计，稳定情景不适用。</p>
+<details><summary>策略和费用口径</summary><p>F2 连续失败两次才复核。H2 仅在使用旧方法时等两次失败，暂停后每 8 题复核一次。H1 改成一次失败触发。P 按固定周期复核。W 失败后启用备用方法 8 题，再直接重试。每题旧方法花 1，备用方法花 3，复核和失败另计。每种策略均使用相同的环境和随机任务。R09 的主判据仅适用于反馈延迟 1、复核费 3、失败损失 20。</p></details>
+</main><script>
+const data=/*OBS*/;
+const $=s=>document.getElementById(s),keys=['F2','H2','H1'],label={F2:'F2 连败触发',H2:'H2 暂停复查',H1:'H1 单败触发',P4:'P4 每 4 题',P8:'P8 每 8 题',P16:'P16 每 16 题',S:'S 一直用旧方法',K:'K 一直用备用',A:'A 每题复核',W:'W 暂停后重试'};
+let sample;
+function point(){
+ const i=+$('time').value-1;
+ document.querySelectorAll('.cursor').forEach(c=>c.style.left=((i+.5)/240*100)+'%');
+ $('focus').innerHTML='<b>第 '+(i+1)+' 题　'+(sample.state[i]==='1'?'旧方法已失效':'旧方法正常')+'</b><br>'+keys.map(k=>{
+ const [b,c,a,f]=sample.traces[k],j=i-Number($('lag').value);
+ return label[k]+'　'+(j<0?'尚无反馈':f[j]==='1'?'收到失败':'收到成功')+' · '+(c[i]==='1'?(a[i]==='1'?'复核报失效':'复核报正常'):'未复核')+' · '+(b[i]==='1'?'用备用方法':'用旧方法')+' · '+(f[i]==='1'?'本题失败':'本题成功')
+ }).join('<br>')
+}
+function update(){
+ const key=$('family').value+'-'+$('lag').value,s=data.summary[key].totals,n=data.n*data.t/100;
+ sample=data.examples[key];
+ $('tracks').innerHTML=['state',...keys].map(k=>{
+ const [b,c,a,f]=k==='state'?[sample.state,'','','']:sample.traces[k];
+ const lane=[...b].map((x,i)=>'<i class="unit '+(x==='1'?(k==='state'?'hidden':'active'):'')+(c[i]==='1'?' check':'')+(f[i]==='1'?' fail':'')+'"></i>').join('');
+ return '<div class="lane"><span>'+(label[k]||'真实环境')+'</span><div class="track">'+lane+'<i class="cursor"></i></div></div>'
+ }).join(''); point();
+ const cost=x=>(100*n+2*x.backup+Number($('fee').value)*x.checks+Number($('loss').value)*x.fails)/n;
+ const sorted=Object.keys(s).sort((a,b)=>cost(s[a])-cost(s[b])),max=cost(s[sorted.at(-1)]);
+ const diff=100*(cost(s.H2)/cost(s.F2)-1),risk=(s.H2.fails-s.F2.fails)/n;
+ $('verdict').innerHTML='H2 相比 F2，每百题成本'+(diff===0?'持平':(diff>0?'增加 ':'降低 ')+Math.abs(diff).toFixed(2)+'%')+'，失败率'+(risk===0?'持平':(risk>0?'提高 ':'降低 ')+Math.abs(risk).toFixed(2)+' 个百分点')+'。当前计价下成本最低的是 <b>'+label[sorted[0]]+'</b>。';
+ $('rows').innerHTML=sorted.map((k,i)=>{const x=s[k];return '<tr class="'+(i?'':'best')+'"><td>'+label[k]+'</td><td class="bar" style="--width:'+100*cost(x)/max+'%">'+cost(x).toFixed(2)+'</td><td>'+(x.fails/n).toFixed(2)+'%</td><td>'+(x.checks/n).toFixed(2)+'</td><td>'+x.stop+'</td><td>'+(x.events?x.missed+'/'+x.events:'—')+'</td><td>'+(x.events?(x.recover/x.events).toFixed(2):'—')+'</td></tr>'}).join('')
+}
+$('time').oninput=point;document.querySelectorAll('select').forEach(x=>x.onchange=update);
+$('reset').onclick=()=>{for(const [id,value] of Object.entries({family:'repeat',lag:1,fee:3,loss:20,time:65}))$(id).value=value;update()};update();
+</script></body></html>

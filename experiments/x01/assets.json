@@ -1,0 +1,10 @@
+{
+  "common": ["candidate_predictions", "version_space_filter", "five_query_cap"],
+  "variants": {
+    "C": ["uniform_informative"],
+    "C+": ["uniform_informative", "old_probe_tree"],
+    "D": ["fitted_split_fraction"],
+    "D+": ["fitted_split_fraction", "old_probe_tree"]
+  },
+  "forbidden": ["target_truth", "score_feedback", "source_examples", "previous_session_cache"]
+}

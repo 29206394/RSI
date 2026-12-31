@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>X02 · 旧经验该什么时候回来？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183d3c;background:#f6f5ed;font:16px/1.66 -apple-system,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1040px;width:92%;margin:30px auto 65px}small{color:#537170;letter-spacing:.12em;font:600 12px Menlo,monospace}
+h1{font:700 clamp(27px,4vw,43px)/1.35 "Songti SC",serif;letter-spacing:.01em;margin:12px 0}
+p{margin:5px 0 15px}h2{font-size:21px;margin:24px 0 12px}header{border-bottom:1px solid #becfc4}
+.controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:20px 0}label{font-size:14px}select,button{color:#164e45;font:inherit;padding:7px 10px;border:1px solid #84a99a;border-radius:5px;background:#fffc;cursor:pointer}
+button{font-size:13px;margin-left:auto}button:hover{background:#e0ece6}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:#fff;padding:17px;border-radius:7px;border-top:4px solid #1f7a6c}.card:nth-child(2){border-color:#b45e3e}
+.card h3{font-size:18px;margin:8px 0}.card p{font-size:14px;color:#536b67;margin-bottom:4px}.score{font-size:28px;color:#175951}.card em{font-style:normal;font-size:14px}
+.chart{background:#fff;padding:20px;border-radius:8px}
+.row{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;margin:9px 0;font-size:14px;gap:10px}
+.row strong{text-align:right}.bar{display:flex;height:19px;background:#f5f4ed;border-radius:4px;overflow:hidden}.work,.fit{display:block;background:#227b6e}.fit{background:repeating-linear-gradient(120deg,#b75d30,#b75d30 4px,#c97d53 4px,#c97d53 8px)}
+.key{font-size:13px;color:#576f6c;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.key i{height:10px;width:17px}.key span{margin-left:auto}
+.note{border-left:3px solid #ac5b33;background:#f1ebdc;margin:18px 0;padding:13px 17px}
+footer,details{font-size:14px;color:#53706b;margin-top:17px}summary{cursor:pointer;color:#19594e}
+table{width:100%;border-collapse:collapse;text-align:right}th,td{padding:6px;border-bottom:1px solid #d3dfda}td:first-child,th:first-child{text-align:left}
+@media(max-width:680px){.cards{grid-template-columns:1fr}.card{padding:12px}.card h3{margin:2px 0}.score{font-size:21px}.chart{padding:10px}.row{grid-template-columns:104px 1fr 54px;font-size:12px;gap:4px}.key span{width:100%}body{font-size:15px}td,th{padding:4px;font-size:12px}.controls{gap:9px}button{margin:0}}
+</style></head><body><main>
+<header><small>RSI　 /　 X02　·　记忆与决策</small><h1>旧经验该什么时候回来？</h1>
+<p>每段做 64 道题。旧问题先换了编号，再涨价，最后恢复到第一段的条件。比较两种做法：允许暂停后恢复，或停用后一直禁用。再看一条只检查价格的规则。</p></header>
+<div class="controls"><label>查找旧经验的费用　<select id="fee"><option value="1">1 单位</option><option value="2">2 单位</option><option value="3">3 单位</option></select></label>
+<label><input type="checkbox" checked id="training"> 计入练习费</label><button id="reset">恢复初始条件</button></div>
+<div id="cards" class="cards"></div>
+<h2>相同成绩，付出的代价不同</h2>
+<div class="chart"><div class="key"><i class="work"></i>任务运行<i class="fit"></i>练习评估<span>以下四种做法均答对 184 / 192 题</span></div><div id="bars"></div></div>
+<div class="note" id="finding" aria-live="polite"></div>
+<details open><summary>展开或收起全部策略费用明细</summary>
+<table><thead><tr><th>策略</th><th>答对</th><th>运行</th><th>练习</th><th>全成本</th></tr></thead><tbody id="rows"></tbody></table></details>
+<footer>价格规则在旧首问涨价时切换到成本选题，其他时间按含义回放。现场重算的选题费为 2。切换查找费会读取对应的实验记录，取消计费仅改变上图的统计口径。表格始终列出所有费用。<br>数据来自 X02 三段合成实验。数值是模型设定的成本单位，不代表实际耗时或货币。</footer>
+</main><script>
+const cases=/*STAGES*/;
+const el=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US');
+const label={E:'E 可逆暂停',L:'L 停后禁用',G:'G 价格规则',K:'K 成本选题',B:'B 固定平分',S:'S 语义回放',I:'I 编号回放'};
+const names={S:'按含义回放',K:'按成本选题',I:'按旧编号',B:'重新平分'};
+function draw(){
+ const f=Number(el('fee').value),fit=el('training').checked,run=cases[f-1],d=run.totals;
+ const cost=a=>d[a].run+(fit?d[a].fit:0),diff=cost('E')-cost('G');
+ el('cards').innerHTML=run.phases.map(({score},i)=>{
+ const a=score.E,b=score.L;
+ return '<section class="card"><small>0'+(i+1)+' / '+['只换编号','旧首问涨价','价格恢复'][i]+'</small><h3>'+names[a.mode]+'</h3><div class="score">'+a.ok+' / 64 <em>答对</em></div><p>可逆暂停　'+fmt(a.run)+' 运行费</p><p>停后禁用　'+fmt(b.run)+' 运行费</p></section>'}).join('');
+ el('bars').innerHTML=['G','K','E','L'].map(g=>'<div class="row"><div>'+label[g]+'</div><div class="bar"><i class="work" style="width:'+d[g].run/132+'%"></i><i class="fit" style="width:'+(fit?d[g].fit/132:0)+'%"></i></div><strong>'+fmt(cost(g))+'</strong></div>').join('');
+ let s=cost('L')-cost('E');
+ el('finding').textContent=(s?'允许恢复比一直禁用少花 '+fmt(s)+' 单位。':'当前查找费下，允许恢复没有省钱。')+(fit?'计入练习费后，':'暂时忽略 '+fmt(d.E.fit)+' 单位练习费，')+(diff===0?'可逆暂停和价格规则的费用相同。':'可逆暂停比价格规则'+(diff>0?'多':'少')+'花 '+fmt(Math.abs(diff))+' 单位（'+Math.abs(diff*100/cost('G')).toFixed(2)+'%）。');
+ el('rows').innerHTML=Object.keys(label).map(g=>'<tr><td>'+label[g]+'</td>'+['ok','run','fit','total'].map(k=>'<td>'+fmt(d[g][k])+'</td>').join('')+'</tr>').join('');
+}
+el('reset').onclick=()=>{el('fee').value='1';el('training').checked=true;draw()};
+el('fee').onchange=el('training').onchange=draw;draw();
+</script></body></html>
